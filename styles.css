@@ -1,0 +1,105 @@
+:root {
+  --font-size: 16px;
+  --background: #ffffff;
+  --foreground: #1a1a1a;
+  --primary: #030213;
+  --primary-foreground: #ffffff;
+  --secondary: #f2f2f2;
+  --secondary-foreground: #030213;
+  --accent: #e9ebef;
+  --accent-foreground: #030213;
+  --destructive: #d4183d;
+  --destructive-foreground: #ffffff;
+  --border: rgba(0, 0, 0, 0.1);
+  --radius: 0.625rem;
+  --green: #6abb43;
+  --teal: #005f70;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: "Poppins", "Helvetica", sans-serif;
+  font-size: var(--font-size);
+  margin: 0;
+  padding: 0;
+  transition: background 0.3s, color 0.3s;
+}
+
+/* Dark mode */
+body.dark {
+  --background: #111;
+  --foreground: #eee;
+  --primary: #fff;
+  --secondary: #1b1b1b;
+  --accent: #333;
+  --border: rgba(255, 255, 255, 0.2);
+}
+
+/* Typography */
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+p {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--foreground);
+}
+
+button {
+  font-weight: 500;
+  font-size: 1rem;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: var(--green);
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: var(--radius);
+  transition: 0.3s;
+}
+
+.btn-primary:hover {
+  background: var(--teal);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--teal);
+  border: 1px solid var(--teal);
+  padding: 10px 20px;
+  border-radius: var(--radius);
+  transition: 0.3s;
+}
+
+.btn-ghost:hover {
+  background: var(--teal);
+  color: white;
+}
+
+.onboarding-figure {
+  background: #6abb43; /* المربع الأخضر */
+  width: 250px;
+  height: 250px;
+  border-radius: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden; /* يخلي الصورة ما تطلع خارج الإطار */
+  margin: 0 auto 20px;
+}
+
+.onboarding-figure img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* تخلي الصورة تملأ المربع بالكامل */
+  border-radius: 20px;
+}

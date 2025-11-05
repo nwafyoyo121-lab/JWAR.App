@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>JWAR Community App – Prototype</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        --jwar-green: #6abb43;
+        --jwar-blue: #005f70;
+        --jwar-white: #ffffff;
+        --jwar-bg: #f4f6f8;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro",
+          "Segoe UI", sans-serif;
+        background: radial-gradient(
+          circle at top,
+          #dff7e3 0,
+          #f4f6f8 45%,
+          #dfeff3 100%
+        );
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #111827;
+      }
+
+      .phone-frame {
+        width: 100%;
+        max-width: 420px;
+        height: 780px;
+        background: var(--jwar-white);
+        border-radius: 32px;
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.14);
+        padding: 16px 14px 10px;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .phone-header-bump {
+        width: 40%;
+        height: 18px;
+        background: #0f172a;
+        border-radius: 0 0 24px 24px;
+        margin: 0 auto 8px;
+      }
+
+      .screen {
+        flex: 1;
+        border-radius: 24px;
+        background: linear-gradient(145deg, #f9fafb, #eef2ff);
+        padding: 20px 18px 70px;
+        position: relative;
+        overflow-y: auto; /* تم تعديلها لتكون scrollable */
+        display: none;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: opacity 0.25s ease, transform 0.25s ease;
+      }
+
+      .screen.active {
+        display: block;
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .screen-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--jwar-blue);
+        margin-bottom: 6px;
+      }
+
+      .screen-subtitle {
+        font-size: 14px;
+        color: #6b7280;
+        margin-bottom: 18px;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(0, 95, 112, 0.06);
+        color: var(--jwar-blue);
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 10px;
+      }
+
+      .pill-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: var(--jwar-green);
+      }
+
+      .big-logo-circle {
+        width: 90px;
+        height: 90px;
+        border-radius: 24px;
+        background: radial-gradient(
+          circle at 20% 0,
+          #e0ffe9 0,
+          #6abb43 45%,
+          #005f70 100%
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--jwar-white);
+        font-weight: 800;
+        font-size: 40px;
+        margin-bottom: 18px;
+        box-shadow: 0 15px 30px rgba(0, 95, 112, 0.4);
+      }
+
+      .btn-primary {
+        width: 100%;
+        border: none;
+        background: linear-gradient(
+          135deg,
+          var(--jwar-green),
+          var(--jwar-blue)
+        );
+        color: var(--jwar-white);
+        font-weight: 600;
+        padding: 12px 16px;
+        border-radius: 999px;
+        font-size: 15px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        margin-top: 12px;
+        box-shadow: 0 12px 24px rgba(0, 95, 112, 0.25);
+      }
+
+      .btn-primary span.chevron {
+        font-size: 16px;
+      }
+
+      .btn-secondary,
+      .btn-ghost {
+        border-radius: 999px;
+        border: 1px solid rgba(15, 23, 42, 0.1);
+        background: rgba(255, 255, 255, 0.7);
+        padding: 8px 12px;
+        font-size: 13px;
+        cursor: pointer;
+      }
+
+      .btn-ghost {
+        border: none;
+        color: #6b7280;
+        background: transparent;
+      }
+
+      .onboarding-image {
+        height: 190px;
+        border-radius: 18px;
+        background: radial-gradient(
+          circle at top,
+          #f0fff4 0,
+          #e0f7ff 30%,
+          #e5e7eb 100%
+        );
+        margin-bottom: 16px;
+        padding: 14px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .onboarding-figure {
+        flex: 1;
+        height: 100%;
+        border-radius: 18px;
+        background: linear-gradient(160deg, #6abb43, #005f70);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .onboarding-figure img {
+        width: 100%; /* تأكد أن الصورة تملأ الحاوية */
+        height: 100%;
+        object-fit: cover; /* للحفاظ على نسب الأبعاد مع ملء الحاوية */
+        border-radius: 18px;
+      }
+
+      .onboarding-figure::after {
+        content: "";
+        position: absolute;
+        inset: 20% 18%;
+        border-radius: 16px;
+        border: 2px solid rgba(255, 255, 255, 0.35);
+      }
+
+      .onboarding-badge {
+        padding: 6px 10px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.95);
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--jwar-blue);
+        box-shadow: 0 6px 10px rgba(148, 163, 184, 0.35);
+      }
+
+      .onboarding-dots {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 10px;
+      }
+
+      .onboarding-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: #e5e7eb;
+      }
+
+      .onboarding-dot.active {
+        width: 18px;
+        background: var(--jwar-blue);
+      }
+
+      .onboarding-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: auto;
+        padding-top: 8px;
+      }
+
+      .onboarding-copy-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 4px;
+      }
+
+      .onboarding-copy-text {
+        font-size: 13px;
+        color: #6b7280;
+      }
+
+      .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 6px;
+      }
+
+      .card-tile {
+        border-radius: 16px;
+        background: var(--jwar-white);
+        padding: 10px 10px 12px;
+        box-shadow: 0 6px 12px rgba(148, 163, 184, 0.35);
+        font-size: 12px;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .card-tile-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #9ca3af;
+      }
+
+      .card-tile-title {
+        font-weight: 600;
+        color: #111827;
+      }
+
+      .card-tile-meta {
+        font-size: 11px;
+        color: #6b7280;
+      }
+
+      .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 4px;
+        margin-bottom: 6px;
+      }
+
+      .section-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: #0f172a;
+      }
+
+      .section-link {
+        font-size: 11px;
+        color: var(--jwar-blue);
+        cursor: pointer;
+      }
+
+      .activity-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 8px;
+      }
+
+      .activity-item {
+        border-radius: 14px;
+        background: var(--jwar-white);
+        padding: 10px 12px;
+        box-shadow: 0 4px 10px rgba(148, 163, 184, 0.25);
+        font-size: 12px;
+      }
+
+      .activity-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2px;
+      }
+
+      .activity-name {
+        font-weight: 600;
+        color: #111827;
+      }
+
+      .activity-chip {
+        padding: 3px 7px;
+        font-size: 10px;
+        border-radius: 999px;
+        background: rgba(106, 187, 67, 0.08);
+        color: var(--jwar-green);
+        font-weight: 600;
+      }
+
+      .activity-meta {
+        font-size: 11px;
+        color: #6b7280;
+      }
+
+      .community-feed {
+        margin-top: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .community-post {
+        background: var(--jwar-white);
+        border-radius: 14px;
+        padding: 8px 10px;
+        box-shadow: 0 4px 10px rgba(148, 163, 184, 0.25);
+        font-size: 12px;
+      }
+
+      .community-author {
+        font-weight: 600;
+        color: #111827;
+        margin-bottom: 2px;
+      }
+
+      .community-meta {
+        font-size: 11px;
+        color: #9ca3af;
+        margin-bottom: 4px;
+      }
+
+      .badge-online {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 10px;
+        color: var(--jwar-green);
+      }
+
+      .badge-online span.dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: var(--jwar-green);
+      }
+
+      .form-field {
+        margin-top: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .form-label {
+        font-size: 12px;
+        color: #4b5563;
+      }
+
+      .form-input,
+      .form-textarea,
+      .form-select {
+        border-radius: 10px;
+        border: 1px solid #e5e7eb;
+        padding: 7px 9px;
+        font-size: 13px;
+        outline: none;
+      }
+
+      .form-textarea {
+        min-height: 60px;
+        resize: vertical;
+      }
+
+      /* --- تنسيقات شاشة الملف الشخصي الإضافية --- */
+
+      .profile-header {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 10px;
+      }
+
+      .settings-btn {
+        border: none;
+        background: transparent;
+        padding: 5px;
+        cursor: pointer;
+      }
+
+      .settings-btn img {
+        width: 24px; /* حجم أيقونة الإعدادات */
+        height: 24px;
+      }
+
+      .profile-card {
+        margin-top: 10px; /* تم تقليله لأنه تم إضافة زر الإعدادات بالخارج */
+        padding: 20px 12px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, #005f70, #6abb43);
+        color: var(--jwar-white);
+        box-shadow: 0 10px 20px rgba(15, 23, 42, 0.4);
+        font-size: 13px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+
+      .avatar-wrapper {
+        position: relative;
+        width: 80px;
+        height: 80px;
+        margin-bottom: 12px;
+      }
+
+      .avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        border: 3px solid var(--jwar-white);
+        object-fit: cover;
+      }
+
+      .edit-btn {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 1px solid var(--jwar-white);
+        background: var(--jwar-green);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4px;
+        cursor: pointer;
+      }
+
+      .edit-btn img {
+        width: 12px; /* حجم أيقونة التعديل داخل الزر */
+        height: 12px;
+        filter: brightness(0) invert(1); /* لجعل الأيقونة بيضاء إذا كانت سوداء */
+      }
+
+      .profile-name {
+        font-size: 22px;
+        font-weight: 700;
+        margin-bottom: 2px;
+      }
+
+      .profile-username {
+        font-size: 14px;
+        opacity: 0.8;
+        margin-top: 0;
+        margin-bottom: 6px;
+      }
+
+      .profile-location {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 14px;
+        opacity: 0.9;
+        margin-bottom: 10px;
+      }
+
+      .profile-location img {
+        width: 14px;
+        height: 14px;
+        filter: brightness(0) invert(1); /* لجعل الأيقونة بيضاء */
+      }
+
+      .profile-bio {
+        font-size: 13px;
+        margin: 10px 0;
+        max-width: 80%;
+        line-height: 1.5;
+      }
+
+      .profile-joined {
+        font-size: 11px;
+        opacity: 0.7;
+        margin-bottom: 15px;
+      }
+
+      .profile-stats {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .profile-stats .stat {
+        background: rgba(15, 23, 42, 0.28);
+        padding: 8px 5px;
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .profile-stats .stat img {
+        width: 18px;
+        height: 18px;
+        filter: brightness(0) invert(1);
+        margin-bottom: 4px;
+      }
+
+      .profile-stats .stat .value {
+        font-size: 18px;
+        font-weight: 700;
+        margin: 0;
+      }
+
+      .profile-stats .stat .label {
+        font-size: 10px;
+        margin: 0;
+        opacity: 0.9;
+        line-height: 1.2;
+      }
+
+      .achievements,
+      .recent-activities {
+        margin-top: 20px;
+        padding: 0 10px;
+      }
+
+      .achievements-header,
+      .recent-activities h2 {
+        display: flex;
+        align-items: center;
+        font-size: 18px;
+        color: var(--jwar-blue);
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+
+      .achievements-header img {
+        width: 20px;
+        height: 20px;
+        margin-inline-end: 8px;
+        color: var(--jwar-blue);
+      }
+
+      .achievements-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .achievement {
+        flex: 1 1 calc(50% - 5px);
+        min-width: 150px;
+        background: var(--jwar-white);
+        border-radius: 12px;
+        padding: 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+        border-left: 5px solid #ccc;
+      }
+
+      .achievement.unlocked {
+        border-left-color: var(--jwar-green);
+      }
+
+      .achievement h3 {
+        font-size: 14px;
+        margin: 0 0 2px;
+        color: #111827;
+      }
+
+      .achievement p {
+        font-size: 11px;
+        margin: 0;
+        color: #6b7280;
+      }
+
+      .achievement .emoji {
+        font-size: 24px;
+      }
+
+      .achievement .badge {
+        margin-left: auto;
+        font-size: 10px;
+        padding: 2px 6px;
+        border-radius: 999px;
+        background: var(--jwar-green);
+        color: var(--jwar-white);
+        font-weight: 600;
+        opacity: 0.9;
+      }
+
+      .achievement.locked {
+        opacity: 0.5;
+        border-left-color: #9ca3af;
+      }
+
+      .achievement.locked .badge {
+        background: #9ca3af;
+      }
+
+      .recent-activities .activity {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: var(--jwar-white);
+        padding: 10px;
+        border-radius: 10px;
+        margin-bottom: 8px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+      }
+
+      .recent-activities h3 {
+        font-size: 14px;
+        margin: 0 0 2px;
+        color: #111827;
+      }
+
+      .recent-activities p {
+        font-size: 11px;
+        margin: 0;
+        color: #6b7280;
+      }
+
+      .recent-activities .status {
+        font-size: 10px;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: rgba(106, 187, 67, 0.15);
+        color: var(--jwar-green);
+        font-weight: 600;
+      }
+
+      .view-all {
+        width: 100%;
+        border: none;
+        background: var(--jwar-blue);
+        color: var(--jwar-white);
+        font-weight: 600;
+        padding: 10px;
+        border-radius: 999px;
+        font-size: 13px;
+        cursor: pointer;
+        margin-top: 10px;
+        opacity: 0.9;
+      }
+
+      /* --- نهاية تنسيقات الملف الشخصي --- */
+
+      .bottom-nav {
+        position: absolute;
+        left: 16px;
+        right: 16px;
+        bottom: 10px;
+        height: 52px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9);
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        padding: 0 8px;
+        color: #9ca3af;
+        font-size: 11px;
+      }
+
+      .bottom-nav-btn {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        cursor: pointer;
+        border-radius: 999px;
+        padding: 6px 6px 4px;
+      }
+
+      .bottom-nav-btn span.icon {
+        font-size: 15px;
+      }
+
+      .bottom-nav-btn.active {
+        color: var(--jwar-white);
+        background: rgba(106, 187, 67, 0.22);
+      }
+
+      .debug-bar {
+        position: absolute;
+        top: 6px;
+        right: 10px;
+        font-size: 10px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        opacity: 0.8;
+        z-index: 10;
+      }
+
+      .debug-select {
+        font-size: 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.7);
+        padding: 2px 6px;
+      }
+
+      @media (max-width: 480px) {
+        body {
+          padding: 10px;
+        }
+
+        .phone-frame {
+          height: 90vh;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="phone-frame">
+      <div class="phone-header-bump"></div>
+
+      <div class="debug-bar">
+        <span>Screen:</span>
+        <select id="screenSelect" class="debug-select">
+          <option value="splash">Splash</option>
+          <option value="onboarding-1">Onboarding 1</option>
+          <option value="onboarding-2">Onboarding 2</option>
+          <option value="onboarding-3">Onboarding 3</option>
+          <option value="home">Home</option>
+          <option value="activities">Activities</option>
+          <option value="community">Community</option>
+          <option value="create">Create</option>
+          <option value="profile">Profile</option>
+        </select>
+      </div>
+
+      <section id="splash" class="screen active">
+        <div class="pill">
+          <span class="pill-dot"></span>
+          <span>JWAR Community</span>
+        </div>
+
+        <div class="big-logo-circle">JW</div>
+        <img
+          src="ROSHN hackathon-Template.pptx (1).png"
+          alt="Walk illustration"
+        />
+
+        <div class="screen-title">Connecting Neighbors</div>
+        <div class="screen-subtitle">
+          Discover activities, join group walks, and bring your community to
+          life inside your neighborhood.
+        </div>
+        <button class="btn-primary" onclick="startOnboarding()">
+          <span>Get started</span>
+          <span class="chevron">›</span>
+        </button>
+
+        <button
+          class="btn-ghost"
+          style="margin-top: 6px"
+          onclick="goToScreen('home')"
+        >
+          Skip intro – jump to prototype
+        </button>
+      </section>
+
+      <section id="onboarding-1" class="screen">
+        <div class="onboarding-image">
+          <div class="onboarding-figure">
+            <img src="roshn-side.webp" alt="Walk illustration" />
+          </div>
+          <div>
+            <div class="onboarding-badge">Planned walk · 7:00 PM</div>
+            <div class="onboarding-badge" style="margin-top: 6px">
+              +12 neighbors already joined
+            </div>
+          </div>
+        </div>
+
+        <div class="onboarding-copy-title">
+          Turn streets into shared routines
+        </div>
+        <div class="onboarding-copy-text">
+          Set up recurring walks, runs, or cycling routes and keep your
+          neighbors committed with smart reminders.
+        </div>
+
+        <div class="onboarding-dots">
+          <div class="onboarding-dot active"></div>
+          <div class="onboarding-dot"></div>
+          <div class="onboarding-dot"></div>
+        </div>
+
+        <div class="onboarding-footer">
+          <button class="btn-ghost" onclick="goToScreen('splash')">Back</button>
+          <button
+            class="btn-primary"
+            style="width: 120px"
+            onclick="nextOnboarding()"
+          >
+            Next
+          </button>
+        </div>
+      </section>
+
+      <section id="onboarding-2" class="screen">
+        <div class="onboarding-image">
+          <div
+            class="onboarding-figure"
+            style="background: linear-gradient(160deg, #005f70, #6abb43)"
+          ></div>
+          <div>
+            <div class="onboarding-badge">Safe & local</div>
+            <div class="onboarding-badge" style="margin-top: 6px">
+              Verified community members
+            </div>
+          </div>
+        </div>
+
+        <div class="onboarding-copy-title">One space for all activities</div>
+        <div class="onboarding-copy-text">
+          From kids’ playtime to night runs, JWAR keeps everything organized
+          inside one shared community agenda.
+        </div>
+
+        <div class="onboarding-dots">
+          <div class="onboarding-dot"></div>
+          <div class="onboarding-dot active"></div>
+          <div class="onboarding-dot"></div>
+        </div>
+
+        <div class="onboarding-footer">
+          <button class="btn-ghost" onclick="prevOnboarding()">Back</button>
+          <button
+            class="btn-primary"
+            style="width: 120px"
+            onclick="nextOnboarding()"
+          >
+            Next
+          </button>
+        </div>
+      </section>
+
+      <section id="onboarding-3" class="screen">
+        <div class="onboarding-image">
+          <div
+            class="onboarding-figure"
+            style="background: linear-gradient(160deg, #6abb43, #005f70)"
+          ></div>
+          <div>
+            <div class="onboarding-badge">Smart suggestions</div>
+            <div class="onboarding-badge" style="margin-top: 6px">
+              AI-powered recommendations
+            </div>
+          </div>
+        </div>
+
+        <div class="onboarding-copy-title">Grow a vibrant, active block</div>
+        <div class="onboarding-copy-text">
+          JWAR learns from your community’s behavior and suggests new activities
+          that fit your neighbors’ interests.
+        </div>
+
+        <div class="onboarding-dots">
+          <div class="onboarding-dot"></div>
+          <div class="onboarding-dot"></div>
+          <div class="onboarding-dot active"></div>
+        </div>
+
+        <div class="onboarding-footer">
+          <button class="btn-ghost" onclick="prevOnboarding()">Back</button>
+          <button
+            class="btn-primary"
+            style="width: 180px"
+            onclick="goToScreen('home')"
+          >
+            Finish & go to app
+          </button>
+        </div>
+      </section>
+
+      <section id="home" class="screen">
+        <div class="pill">
+          <span class="pill-dot"></span>
+          <span>Today in your neighborhood</span>
+        </div>
+
+        <div class="section-header">
+          <div class="screen-title" style="font-size: 20px; margin-bottom: 0">
+            JWAR Home
+          </div>
+          <div class="badge-online">
+            <span class="dot"></span>
+            <span>12 neighbors active</span>
+          </div>
+        </div>
+
+        <div class="screen-subtitle" style="margin-bottom: 10px">
+          Quick overview of upcoming community activities and live happenings.
+        </div>
+
+        <div class="cards-grid">
+          <div class="card-tile" onclick="goToScreen('activities')">
+            <div class="card-tile-label">Next activity</div>
+            <div class="card-tile-title">Sunset community walk</div>
+            <div class="card-tile-meta">Today · 6:45 PM · Main loop</div>
+          </div>
+          <div class="card-tile" onclick="goToScreen('community')">
+            <div class="card-tile-label">Community</div>
+            <div class="card-tile-title">New post from Rawan</div>
+            <div class="card-tile-meta">“Anyone up for a slow jog?”</div>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <div class="section-title">Recommended for tonight</div>
+          <div class="section-link" onclick="goToScreen('activities')">
+            View all
+          </div>
+        </div>
+
+        <div class="activity-list">
+          <div class="activity-item">
+            <div class="activity-row">
+              <div class="activity-name">Family evening walk</div>
+              <div class="activity-chip">6:30 PM</div>
+            </div>
+            <div class="activity-meta">Loop B · 1.8 km · 6 families</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-row">
+              <div class="activity-name">Quiet night run</div>
+              <div class="activity-chip">9:15 PM</div>
+            </div>
+            <div class="activity-meta">Loop C · 3.5 km · Adults only</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="activities" class="screen">
+        <div class="section-header">
+          <div class="screen-title" style="font-size: 20px; margin-bottom: 0">
+            Community activities
+          </div>
+          <button class="btn-secondary" onclick="goToScreen('create')">
+            + New activity
+          </button>
+        </div>
+        <div class="screen-subtitle" style="margin-bottom: 10px">
+          Browse all scheduled walks, runs, and shared routes in your
+          neighborhood.
+        </div>
+
+        <div class="activity-list">
+          <div class="activity-item">
+            <div class="activity-row">
+              <div class="activity-name">Morning stroller walk</div>
+              <div class="activity-chip">7:00 AM</div>
+            </div>
+            <div class="activity-meta">Slow pace · kids & parents</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-row">
+              <div class="activity-name">Cycling circle</div>
+              <div class="activity-chip">8:30 PM</div>
+            </div>
+            <div class="activity-meta">Loop A extended · 5.2 km</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-row">
+              <div class="activity-name">Community steps challenge</div>
+              <div class="activity-chip">All day</div>
+            </div>
+            <div class="activity-meta">
+              Track your steps and compare with neighbors
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="community" class="screen">
+        <div class="section-header">
+          <div class="screen-title" style="font-size: 20px; margin-bottom: 0">
+            Community board
+          </div>
+          <div class="badge-online">
+            <span class="dot"></span>
+            <span>Live</span>
+          </div>
+        </div>
+        <div class="screen-subtitle" style="margin-bottom: 10px">
+          Real-time updates and posts from your neighbors about today’s
+          activities.
+        </div>
+
+        <div class="community-feed">
+          <div class="community-post">
+            <div class="community-author">Rawan · Loop B</div>
+            <div class="community-meta">10 min ago</div>
+            <div>
+              “We’re starting a slow walk in 5 minutes, strollers welcome.”
+            </div>
+          </div>
+          <div class="community-post">
+            <div class="community-author">Ahmed · Kids area</div>
+            <div class="community-meta">23 min ago</div>
+            <div>
+              “Anyone joining for a short ball game with the kids after Isha?”
+            </div>
+          </div>
+          <div class="community-post">
+            <div class="community-author">JWAR System</div>
+            <div class="community-meta">Today · 5:40 PM</div>
+            <div>
+              “Sunset walk at Loop A is reaching 80% capacity. Consider Loop C
+              for lower density.”
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="create" class="screen">
+        <div class="screen-title" style="font-size: 20px; margin-bottom: 4px">
+          Create a new activity
+        </div>
+        <div class="screen-subtitle" style="margin-bottom: 10px">
+          Set up a community walk, run, or shared route for your neighbors.
+        </div>
+
+        <div class="form-field">
+          <label class="form-label">Activity name</label>
+          <input class="form-input" placeholder="Sunset loop with neighbors" />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label">Category</label>
+          <select class="form-select">
+            <option>Walk</option>
+            <option>Run</option>
+            <option>Cycling</option>
+            <option>Kids & family</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label">Time</label>
+          <input class="form-input" placeholder="Today · 7:15 PM" />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label">Route / meeting point</label>
+          <input class="form-input" placeholder="Main park entrance · Loop B" />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label">Activity Photo (Optional)</label>
+          <input type="file" class="form-input" style="padding: 4px 8px" />
+        </div>
+        <div class="form-field">
+          <label class="form-label">Short description</label>
+          <textarea
+            class="form-textarea"
+            placeholder="Slow pace walk, suitable for families and light chatting."
+          ></textarea>
+        </div>
+
+        <button
+          class="btn-primary"
+          onclick="alert('Prototype only: activity would be created in the real app.')"
+          style="margin-top: 14px"
+        >
+          Create activity
+        </button>
+      </section>
+
+      <section id="profile" class="screen">
+        <div class="profile-header">
+          <button class="settings-btn">
+            <img src="/assets/settings.svg" alt="settings" />
+          </button>
+        </div>
+
+        <div class="profile-card">
+          <div class="avatar-wrapper">
+            <img src="/assets/avatar.png" alt="Avatar" class="avatar" />
+            <button class="edit-btn">
+              <img src="/assets/edit.svg" alt="Edit" />
+            </button>
+          </div>
+
+          <h1 class="profile-name">Ahmed Al-Rashid</h1>
+          <p class="profile-username">@ahmed_rashid</p>
+          <div class="profile-location">
+            <img src="/assets/map-pin.svg" alt="MapPin" />
+            <span>Roshn, Riyadh</span>
+          </div>
+
+          <p class="profile-bio">
+            Fitness enthusiast and community advocate.<br />
+            Love connecting with neighbors through sports and social activities!
+            🏃‍♂️
+          </p>
+
+          <p class="profile-joined">Member since January 2025</p>
+
+          <div class="profile-stats">
+            <div class="stat">
+              <img src="/assets/calendar.svg" alt="Calendar" />
+              <p class="value">24</p>
+              <p class="label">Activities Joined</p>
+            </div>
+            <div class="stat">
+              <img src="/assets/star.svg" alt="Events" />
+              <p class="value">8</p>
+              <p class="label">Events Created</p>
+            </div>
+            <div class="stat">
+              <img src="/assets/users.svg" alt="Users" />
+              <p class="value">156</p>
+              <p class="label">Connections</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="achievements">
+          <div class="achievements-header">
+            <img src="/assets/trophy.svg" alt="Trophy" />
+            <h2>Achievements</h2>
+          </div>
+
+          <div class="achievements-list">
+            <div class="achievement unlocked">
+              <span class="emoji">🌅</span>
+              <div>
+                <h3>Early Bird</h3>
+                <p>Joined 10 morning activities</p>
+              </div>
+            </div>
+            <div class="achievement unlocked">
+              <span class="emoji">🦋</span>
+              <div>
+                <h3>Social Butterfly</h3>
+                <p>Connected with 50+ neighbors</p>
+              </div>
+            </div>
+            <div class="achievement unlocked">
+              <span class="emoji">⭐</span>
+              <div>
+                <h3>Community Leader</h3>
+                <p>Created 5+ activities</p>
+              </div>
+            </div>
+            <div class="achievement locked">
+              <span class="emoji">🏃</span>
+              <div>
+                <h3>Marathon Runner</h3>
+                <p>Joined 20 running activities</p>
+              </div>
+            </div>
+            <div class="achievement locked">
+              <span class="emoji">🚴</span>
+              <div>
+                <h3>Cycling Pro</h3>
+                <p>Joined 15 cycling activities</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="recent-activities">
+          <h2>Recent Activities</h2>
+
+          <div class="activity">
+            <div>
+              <h3>Morning Walk at Roshn Park</h3>
+              <p>Nov 3, 2025 · 12 participants</p>
+            </div>
+            <span class="status">Completed</span>
+          </div>
+
+          <div class="activity">
+            <div>
+              <h3>Evening Cycling Group</h3>
+              <p>Nov 2, 2025 · 8 participants</p>
+            </div>
+            <span class="status">Completed</span>
+          </div>
+
+          <div class="activity">
+            <div>
+              <h3>Weekend Coffee Meetup</h3>
+              <p>Nov 1, 2025 · 15 participants</p>
+            </div>
+            <span class="status">Completed</span>
+          </div>
+
+          <button class="view-all">View All Activities</button>
+        </div>
+      </section>
+
+      <nav class="bottom-nav" id="bottomNav">
+        <div
+          class="bottom-nav-btn"
+          data-target="home"
+          onclick="goToScreen('home')"
+        >
+          <span class="icon">🏠</span>
+          <span>Home</span>
+        </div>
+        <div
+          class="bottom-nav-btn"
+          data-target="activities"
+          onclick="goToScreen('activities')"
+        >
+          <span class="icon">📅</span>
+          <span>Activities</span>
+        </div>
+        <div
+          class="bottom-nav-btn"
+          data-target="community"
+          onclick="goToScreen('community')"
+        >
+          <span class="icon">💬</span>
+          <span>Community</span>
+        </div>
+        <div
+          class="bottom-nav-btn"
+          data-target="create"
+          onclick="goToScreen('create')"
+        >
+          <span class="icon">➕</span>
+          <span>Create</span>
+        </div>
+        <div
+          class="bottom-nav-btn"
+          data-target="profile"
+          onclick="goToScreen('profile')"
+        >
+          <span class="icon">👤</span>
+          <span>Profile</span>
+        </div>
+      </nav>
+    </div>
+
+    <script>
+      let currentScreen = "splash";
+      let onboardingIndex = 1;
+
+      function setActiveScreen(id) {
+        const screens = document.querySelectorAll(".screen");
+        screens.forEach((s) => s.classList.remove("active"));
+
+        const target = document.getElementById(id);
+        if (target) {
+          target.classList.add("active");
+          currentScreen = id;
+        }
+
+        const bottomNav = document.getElementById("bottomNav");
+        if (
+          ["home", "activities", "community", "create", "profile"].includes(id)
+        ) {
+          bottomNav.style.display = "flex";
+        } else {
+          bottomNav.style.display = "none";
+        }
+
+        const btns = document.querySelectorAll(".bottom-nav-btn");
+        btns.forEach((b) => {
+          const target = b.getAttribute("data-target");
+          b.classList.toggle("active", target === id);
+        });
+
+        const select = document.getElementById("screenSelect");
+        if (select) {
+          select.value = id;
+        }
+      }
+
+      function startOnboarding() {
+        onboardingIndex = 1;
+        setActiveScreen("onboarding-1");
+      }
+
+      function nextOnboarding() {
+        if (onboardingIndex < 3) {
+          onboardingIndex++;
+          setActiveScreen("onboarding-" + onboardingIndex);
+        } else {
+          setActiveScreen("home");
+        }
+      }
+
+      function prevOnboarding() {
+        if (onboardingIndex > 1) {
+          onboardingIndex--;
+          setActiveScreen("onboarding-" + onboardingIndex);
+        } else {
+          setActiveScreen("splash");
+        }
+      }
+
+      function goToScreen(id) {
+        if (id.startsWith("onboarding")) {
+          onboardingIndex = parseInt(id.split("-")[1], 10) || 1;
+        }
+        setActiveScreen(id);
+      }
+
+      document
+        .getElementById("screenSelect")
+        .addEventListener("change", (e) => {
+          goToScreen(e.target.value);
+        });
+
+      setActiveScreen("splash");
+    </script>
+  </body>
+</html>
